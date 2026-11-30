@@ -55,9 +55,10 @@ sudo grep -i DefaultResolution /etc/cups/ppd/HL1208.ppd
 
 回滚方式：把 PPD 覆盖回 `/etc/cups/ppd/HL1208.ppd`，再 `sudo systemctl restart cups`；或者直接用上面的 `lpadmin -o Resolution=300dpi`。
 
-## 5. 官方驱动（已装但不要用于生产队列）
+## 5. 官方驱动（2026-11-30 已卸载）
 
-- 2026-11-28 排查时安装了 Brother 官方 Linux 驱动：LPR **3.0.1-1** + CUPSwrapper **3.0.1-1**（2016-02-05，**i386 32 位**）。截至 2026-11-30，`dpkg -l` 仍显示 `hl1208lpr:i386` / `hl1208cupswrapper:i386` 已安装，但**生产队列 `HL1208` 没有使用它们**。
+- 2026-11-28 排查时安装了 Brother 官方 Linux 驱动：LPR **3.0.1-1** + CUPSwrapper **3.0.1-1**（2016-02-05，**i386 32 位**）；**2026-11-30 已 `apt-get purge` 卸载**，`dpkg -l` 中不再有 `hl1208*` 包。
+- **卸载陷阱**：`hl1208cupswrapper.prerm` 会执行 `lpadmin -x HL1208`，直接删掉当前队列。卸载后必须用 brlaser 重建队列，并把 PPD 的 `*cupsFilter` 改成 `brlaser-center`（drv 默认生成的是 `rastertobrlaser`）。
 - 官方驱动走 **PCL**（`@PJL ... &l4096a` 等），HL-1208 的 DeviceID 是 `CMD:PJL,HBP`，**不支持 PCL**；实测打印红灯/拒收。改 300dpi、`PAGEPROTECT`、`&l512a` 都无效。
 - 生产队列只用 brlaser 的 `drv:///brlaser.drv/br1200.ppd`；**不要把队列指向官方 PPD**。
 - 官方 `.deb` 在 2026-11-28 备份的 `hsbackup/brother/debs/` 里，仅供研究；本仓库不收录厂商二进制。

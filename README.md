@@ -44,6 +44,7 @@ This repository keeps the CUPS server configuration, printer queue configuration
 - The driver was **not** replaced; it remains brlaser 6.2.7.
 - A full backup was taken before the change. Rollback commands are below.
 - **2026-11-30**: printed a one-page A4 plan at 600×600 dpi; brlaser sent **381,358 bytes** to the printer (under the 1 MB limit); job completed successfully.
+- **2026-11-30**: purged the unused official Brother i386 packages. Their `prerm` deleted the `HL1208` queue, so it was rebuilt with brlaser and the PPD filter was switched to `brlaser-center`; test job 56 passed at 600 dpi (14,190 bytes).
 
 ## Restore / rollback
 
@@ -80,6 +81,9 @@ sudo lpadmin -p HL1208 -E \
   -o printer-is-shared=true \
   -o Resolution=600dpi \
   -D "WiFi-Printer"
+
+# The drv-generated PPD points at rastertobrlaser; switch it to the centering wrapper:
+sudo sed -i 's|^\*cupsFilter:.*|*cupsFilter: "application/vnd.cups-raster 33 brlaser-center"|' /etc/cups/ppd/HL1208.ppd
 sudo systemctl restart cups avahi-daemon
 ```
 
@@ -98,7 +102,7 @@ Expected: `*DefaultResolution: 600dpi`; brlaser log `HWResolution = 600 600`; `S
 ## Notes / caveats
 
 - The printer has **1 MB** memory. Complex PDFs may exceed it; watch `Sent N bytes` and simplify or fall back to 300 dpi if needed.
-- The official Brother Linux driver (LPR/CUPSwrapper 3.0.1-1, 2016, i386) is **not used by the production queue**. The i386 packages may still be installed from the 2026-11-28 experiment, but they are PCL-based; HL-1208 only supports PJL/HBP, so they print a red light. Do not point the queue at them.
+- The official Brother Linux driver (LPR/CUPSwrapper 3.0.1-1, 2016, i386) was **purged on 2026-11-30**. It is PCL-based; HL-1208 only supports PJL/HBP, so it prints a red light. Its `prerm` also deletes the `HL1208` queue via `lpadmin -x HL1208`; if it is ever reinstalled and removed again, rebuild the queue with brlaser and restore the `brlaser-center` filter.
 - `cupsd.conf` uses `WebInterface Yes`, `ServerAlias *`, and `Allow all` for `/`; admin locations require `@SYSTEM`. Keep CUPS on the LAN/firewall; do **not** expose port 631 to the internet.
 - The printer serial number appears in `printers.conf` and `lpoptions-before.txt`; redact it if this repository is made public.
 - No passwords or private keys are included.

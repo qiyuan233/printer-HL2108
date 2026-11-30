@@ -44,6 +44,7 @@
 - **没有更换驱动**，仍然是 brlaser 6.2.7。
 - 修改前做了完整备份，回滚命令见下文。
 - **2026-11-30**：以 600×600 dpi 打印了一页 A4 计划表；brlaser 最终向打印机发送 **381,358 字节**（低于 1 MB 限制），任务成功完成。
+- **2026-11-30**：卸载了不再使用的 Brother 官方 i386 包。它的 `prerm` 会执行 `lpadmin -x HL1208` 删除队列，因此卸载后已用 brlaser 重建，并把 PPD 的 `*cupsFilter` 改回 `brlaser-center`；测试 Job 56 在 600 dpi 下成功，发送 14,190 字节。
 
 ## 恢复 / 回滚
 
@@ -80,6 +81,9 @@ sudo lpadmin -p HL1208 -E \
   -o printer-is-shared=true \
   -o Resolution=600dpi \
   -D "WiFi-Printer"
+
+# drv 生成的 PPD 默认指向 rastertobrlaser，要改成居中包装层：
+sudo sed -i 's|^\*cupsFilter:.*|*cupsFilter: "application/vnd.cups-raster 33 brlaser-center"|' /etc/cups/ppd/HL1208.ppd
 sudo systemctl restart cups avahi-daemon
 ```
 
@@ -98,7 +102,7 @@ sudo grep -E 'Job [0-9]+|HWResolution|Sent' /var/log/cups/error_log | tail -20
 ## 注意事项
 
 - 打印机只有 **1 MB** 内存。复杂 PDF 可能超过限制；注意看 `Sent N bytes`，必要时简化内容或回退到 300 dpi。
-- Brother 官方 Linux 驱动（LPR/CUPSwrapper 3.0.1-1，2016 年，i386）**没有用于生产队列**。2026-11-28 排查时安装的 i386 包可能仍在系统里，但它们走 PCL；HL-1208 只支持 PJL/HBP，会亮红灯拒收。不要把队列指向官方 PPD。
+- Brother 官方 Linux 驱动（LPR/CUPSwrapper 3.0.1-1，2016 年，i386）已于 **2026-11-30 卸载**。它走 PCL；HL-1208 只支持 PJL/HBP，会亮红灯拒收。它的 `prerm` 还会执行 `lpadmin -x HL1208` 删除队列；如果以后再次安装并卸载，必须用 brlaser 重建队列，并把 PPD 的 `*cupsFilter` 改回 `brlaser-center`。
 - `cupsd.conf` 使用了 `WebInterface Yes`、`ServerAlias *`，并且 `/` 是 `Allow all`；管理路径需要 `@SYSTEM` 认证。请把 CUPS 限制在局域网/防火墙内，**不要**把 631 端口暴露到公网。
 - `printers.conf` 和 `lpoptions-before.txt` 里包含打印机序列号；如果仓库以后转为公开，请先脱敏。
 - 仓库中不包含任何密码或私钥。

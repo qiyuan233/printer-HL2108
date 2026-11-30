@@ -96,6 +96,8 @@ iOS 的 `fit` 只做等比缩放，不做水平居中；brlaser 从页面左上�
 
 `brlaser-center` 是 CUPS filter wrapper，负责把数据喂给 `center-raster`，再交给 `rastertobrlaser`。
 
+注意：从 `brlaser.drv` 重新生成 PPD 时，`*cupsFilter` 默认是 `rastertobrlaser`，必须手动改成 `brlaser-center`，否则上面的居中逻辑不会生效。
+
 **重要限制：** 这两个脚本是按 **300 dpi** 写死的。600 dpi 的文本/全宽 PDF 会走“已经够宽，原样透传”的分支，没问题；但 600 dpi 下窄图（例如 iPhone 截屏）的 `bytesPerLine` 也可能大于 296，`center-raster` 会误判为“已够宽”，不再补白居中。**手机照片/iPhone 截屏建议按 300 dpi 打；600 dpi 用于文本/PDF 计划表。**
 
 CUPS Raster v3 头字段偏移（实测）：
@@ -233,6 +235,9 @@ sudo lpadmin -p HL1208 -E \
   -o printer-is-shared=true \
   -o Resolution=600dpi \
   -D "WiFi-Printer"
+
+# drv 生成的 PPD 默认指向 rastertobrlaser，必须改成居中包装层
+sudo sed -i 's|^\*cupsFilter:.*|*cupsFilter: "application/vnd.cups-raster 33 brlaser-center"|' /etc/cups/ppd/HL1208.ppd
 sudo systemctl restart cups avahi-daemon
 ```
 
@@ -261,3 +266,4 @@ ipptool -tv ipp://localhost:631/printers/HL1208 get-printer-attributes.test \
 - **2026-11-28**：排查官方 PCL 驱动（亮红灯）→ 改用 brlaser + 自定义 filter；完成 Android/iOS/Windows 三端；默认 300dpi，iOS 居中。
 - **2026-11-29**：为打印文本计划表，把队列默认分辨率从 300dpi 改为 **600dpi**；驱动未换，filter/drv 保持 11-28 版本。
 - **2026-11-30**：600dpi 打印 1 页 A4 计划表成功，brlaser 最终发送 381,358 字节（<1MB）。
+- **2026-11-30**：卸载官方 i386 包（`hl1208lpr` / `hl1208cupswrapper`）。卸载脚本的 `lpadmin -x HL1208` 删除了队列；随后用 brlaser 重建，并把 PPD 的 `cupsFilter` 改回 `brlaser-center`；测试 Job 56 在 600×600 dpi 下成功，发送 14,190 字节。
