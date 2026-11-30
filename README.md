@@ -1,5 +1,7 @@
 # Brother HL-1208 CUPS configuration
 
+**English** | [中文](README.zh-CN.md)
+
 > Note: the repository is named `printer-HL2108`, but the printer model is **Brother HL-1208**.
 
 This repository keeps the CUPS server configuration, printer queue configuration, PPD/driver settings, and change notes for a Brother HL-1208 monochrome laser printer connected by USB to a home server.
