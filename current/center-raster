@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+# center-raster: CUPS Raster 水平居中过滤器
+# 把窄位图两侧补白，撑到 A4 可打印区宽度（2368 px @ 300dpi = 200.5 mm）
+# CUPS Raster v3 头字段偏移（实测）：376=cupsWidth 380=cupsHeight 396=cupsBytesPerLine
+import struct
+import sys
+
+HDR = 1800
+# Android 实测输出就是 cupsWidth=2362 / bytesPerLine=296（A4 可打印区 200mm @300dpi）
+# 这里以它为基准：iOS 的 1560 补到同一宽度，右边界对齐 Android 的真实输出
+TARGET_BPL = 296
+TARGET_W = 2362
+
+job = sys.argv[1] if len(sys.argv) > 1 else "?"
+data = sys.stdin.buffer.read()
+if len(data) < HDR:
+    sys.exit(1)
+
+hdr = bytearray(data[:HDR])
+if bytes(hdr[0:4]) != b"3SaR":
+    sys.exit(1)
+
+w = struct.unpack("<I", hdr[376:380])[0]
+h = struct.unpack("<I", hdr[380:384])[0]
+bpl = struct.unpack("<I", hdr[396:400])[0]
+
+sys.stderr.write(
+    f"DEBUG: center-raster job={job} in={w}x{h} bpl={bpl}\n"
+)
+
+# 已经够宽就不动，原样透传
+if bpl >= TARGET_BPL:
+    sys.stderr.write("DEBUG: center-raster already wide enough, passthrough\n")
+    sys.stdout.buffer.write(data)
+    sys.stdout.buffer.flush()
+    sys.exit(0)
+
+pad_total = TARGET_BPL - bpl
+pad_left = pad_total // 2
+pad_right = pad_total - pad_left
+
+hdr[376:380] = struct.pack("<I", TARGET_W)
+hdr[396:400] = struct.pack("<I", TARGET_BPL)
+
+out = sys.stdout.buffer
+out.write(hdr)
+
+left = b"\x00" * pad_left
+right = b"\x00" * pad_right
+body = data[HDR:]
+
+for i in range(h):
+    off = i * bpl
+    line = body[off:off + bpl]
+    if len(line) < bpl:
+        break
+    out.write(left + line + right)
+
+out.flush()
+sys.stderr.write(
+    f"DEBUG: center-raster out={TARGET_W}x{h} bpl={TARGET_BPL} pad={pad_left}/{pad_right}\n"
+)

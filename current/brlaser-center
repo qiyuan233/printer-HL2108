@@ -1,0 +1,26 @@
+#!/bin/bash
+# brlaser-center: center-raster（补白居中） → rastertobrlaser（转 HBP）
+set -u
+
+JOB="${1:-0}"; USER="${2:-root}"; TITLE="${3:-untitled}"; COPIES="${4:-1}"; OPTS="${5:-}"
+SRCFILE="${6:-}"
+
+TMPIN=$(mktemp) || exit 1
+TMPOUT=$(mktemp) || exit 1
+trap 'rm -f "$TMPIN" "$TMPOUT"' EXIT
+
+if [ -n "$SRCFILE" ] && [ -f "$SRCFILE" ]; then
+    cat "$SRCFILE" > "$TMPIN"
+else
+    cat > "$TMPIN"
+fi
+
+# 关键：< "$TMPIN" 把数据喂给 center-raster 的 stdin
+/usr/lib/cups/filter/center-raster "$JOB" "$USER" "$TITLE" "$COPIES" "$OPTS" < "$TMPIN" > "$TMPOUT" 2>/dev/null
+rc=$?
+
+if [ $rc -ne 0 ] || [ ! -s "$TMPOUT" ]; then
+    cp "$TMPIN" "$TMPOUT"
+fi
+
+exec /usr/lib/cups/filter/rastertobrlaser "$JOB" "$USER" "$TITLE" "$COPIES" "$OPTS" "$TMPOUT"

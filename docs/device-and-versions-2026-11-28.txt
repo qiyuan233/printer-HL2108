@@ -1,0 +1,122 @@
+### 系统
+ Static hostname: homeserver
+       Icon name: computer-desktop
+         Chassis: desktop 🖥️
+      Machine ID: 126bec5c1a514c55b5a189eb4eda9b9e
+         Boot ID: a4248dd48185465499c92aa5a7d4962f
+    Product UUID: 03000200-0400-0500-0006-000700080009
+Operating System: Debian GNU/Linux 13 (trixie)
+          Kernel: Linux 6.12.117+deb13-amd64
+
+### 内核 / 架构
+Linux homeserver 6.12.117+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.117-1 (2026-11-12) x86_64 GNU/Linux
+
+### 磁盘
+NAME     SIZE TYPE FSTYPE MOUNTPOINT
+sda    119.2G disk        
+├─sda1   487M part vfat   /boot/efi
+├─sda2   3.8G part swap   [SWAP]
+├─sda3    41G part ext4   /
+└─sda4    74G part ext4   /data
+zram0    4.5G disk swap   [SWAP]
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda3        41G   14G   25G  36% /
+/dev/sda4        73G  194M   69G   1% /data
+
+### 内存
+               total        used        free      shared  buff/cache   available
+Mem:           7.5Gi       1.3Gi       3.4Gi       144Mi       3.2Gi       6.2Gi
+Swap:          8.3Gi       1.4Mi       8.3Gi
+
+### 网卡
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: enp2s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    inet 192.168.1.11/24 brd 192.168.1.255 scope global enp2s0
+
+### 监听端口
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                               
+LISTEN 0      4096       127.0.0.1:9090      0.0.0.0:*    users:(("systemd",pid=1,fd=133))     
+LISTEN 0      128        127.0.0.1:3782      0.0.0.0:*    users:(("pasta.avx2",pid=79117,fd=6))
+LISTEN 0      128        127.0.0.1:8001      0.0.0.0:*    users:(("pasta.avx2",pid=79117,fd=7))
+LISTEN 0      4096         0.0.0.0:631       0.0.0.0:*    users:(("cupsd",pid=81391,fd=7))     
+LISTEN 0      50           0.0.0.0:445       0.0.0.0:*    users:(("smbd",pid=52074,fd=29))     
+LISTEN 0      50           0.0.0.0:139       0.0.0.0:*    users:(("smbd",pid=52074,fd=30))     
+LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=880,fd=6))        
+LISTEN 0      4096               *:9091            *:*    users:(("caddy",pid=64632,fd=9))     
+LISTEN 0      4096            [::]:631          [::]:*    users:(("cupsd",pid=81391,fd=8))     
+LISTEN 0      50              [::]:445          [::]:*    users:(("smbd",pid=52074,fd=27))     
+LISTEN 0      4096               *:443             *:*    users:(("caddy",pid=64632,fd=4))     
+LISTEN 0      50              [::]:139          [::]:*    users:(("smbd",pid=52074,fd=28))     
+LISTEN 0      4096               *:80              *:*    users:(("caddy",pid=64632,fd=8))     
+LISTEN 0      128             [::]:22           [::]:*    users:(("sshd",pid=880,fd=7))        
+
+### 打印机队列
+scheduler is running
+no system default destination
+device for HL1208: usb://Brother/HL-1208?serial=K6N580385
+HL1208 accepting requests since Sat 28 Nov 2026 07:21:48 PM CST
+printer HL1208 is idle.  enabled since Sat 28 Nov 2026 07:21:48 PM CST
+
+### 打印机 USB 标识
+Bus 001 Device 002: ID 04f9:0073 Brother Industries, Ltd HL-1208
+
+### 打印机 PJL 身份（DeviceID）
+
+### 打印机 PJL 状态
+
+### CUPS 对外声明的属性
+printer-is-shared (boolean) = true
+printer-info (textWithoutLanguage) = WiFi-Printer
+document-format-supported (1setOf mimeMediaType) = application/octet-stream,application/pdf,application/postscript,application/vnd.adobe-reader-postscript,application/vnd.cups-pdf,application/vnd.cups-pdf-banner,application/vnd.cups-postscript,application/vnd.cups-raster,application/vnd.cups-raw,application/x-cshell,application/x-csource,application/x-perl,application/x-shell,image/gif,image/jpeg,image/png,image/pwg-raster,image/tiff,image/urf,image/x-bitmap,image/x-photocd,image/x-portable-anymap,image/x-portable-bitmap,image/x-portable-graymap,image/x-portable-pixmap,image/x-sgi-rgb,image/x-sun-raster,image/x-xbitmap,image/x-xpixmap,image/x-xwindowdump,text/css,text/html,text/plain
+printer-make-and-model (textWithoutLanguage) = Brother HL-1200 series, using Owl-Maintain/brlaser v6.2.7
+media-default (keyword) = iso_a4_210x297mm
+media-supported (keyword) = iso_a4_210x297mm
+media-ready (keyword) = iso_a4_210x297mm
+mopria-certified (textWithoutLanguage) = 1.3
+printer-resolution-supported (1setOf resolution) = 600dpi,1200dpi,300dpi
+printer-resolution-default (resolution) = 300dpi
+urf-supported (1setOf keyword) = V1.4,CP1,W8,PQ4,RS600,FN3
+printer-settable-attributes-supported (1setOf keyword) = printer-geo-location,printer-info,printer-location,printer-organization,printer-organizational-unit
+
+### 已安装的相关包
+avahi-daemon                             0.8-16
+avahi-utils                              0.8-16
+cockpit-podman                           108-1
+cups                                     2.4.10-3+deb13u2
+cups-client                              2.4.10-3+deb13u2
+cups-common                              2.4.10-3+deb13u2
+cups-core-drivers                        2.4.10-3+deb13u2
+cups-daemon                              2.4.10-3+deb13u2
+cups-filters                             1.28.17-6+deb13u1
+cups-filters-core-drivers                1.28.17-6+deb13u1
+cups-ipp-utils                           2.4.10-3+deb13u2
+cups-ppdc                                2.4.10-3+deb13u2
+cups-server-common                       2.4.10-3+deb13u2
+ghostscript                              10.05.1~dfsg-1+deb13u3
+hl1208cupswrapper:i386                   3.0.1-1
+libavahi-client3:amd64                   0.8-16
+libavahi-common-data:amd64               0.8-16
+libavahi-common3:amd64                   0.8-16
+libavahi-core7:amd64                     0.8-16
+libc6:i386                               2.41-12+deb13u5
+libcups2t64:amd64                        2.4.10-3+deb13u2
+libcupsfilters1t64:amd64                 1.28.17-6+deb13u1
+libldb2:amd64                            2:2.11.0+samba4.22.11+dfsg-0+deb13u1
+libstdc++-14-dev:amd64                   14.2.0-19
+libstdc++6:amd64                         14.2.0-19
+libstdc++6:i386                          14.2.0-19
+libtalloc2:amd64                         2:2.4.3+samba4.22.11+dfsg-0+deb13u1
+libtdb1:amd64                            2:1.4.13+samba4.22.11+dfsg-0+deb13u1
+libtevent0t64:amd64                      2:0.16.2+samba4.22.11+dfsg-0+deb13u1
+podman                                   5.4.2+ds1-2+b2
+podman-compose                           1.3.0-1
+printer-driver-brlaser                   6.2.7-1
+samba                                    2:4.22.11+dfsg-0+deb13u1
+samba-common                             2:4.22.11+dfsg-0+deb13u1
+samba-common-bin                         2:4.22.11+dfsg-0+deb13u1
+samba-libs:amd64                         2:4.22.11+dfsg-0+deb13u1
+
+### 容器
+
+### 镜像

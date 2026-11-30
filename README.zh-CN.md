@@ -21,15 +21,22 @@
 - `current/printers.conf` — 当前打印队列配置（600 dpi）
 - `current/cupsd.conf` — 当前 CUPS 服务配置
 - `current/HL1208.ppd` — 当前 PPD，`*DefaultResolution: 600dpi`
+- `current/brlaser.drv` — 改好的 brlaser 驱动定义（只保留 A4、HWMargins 14、300/600/1200 dpi）
+- `current/local.convs` — 强制 PDF → CUPS Raster（gstoraster）
+- `current/center-raster` — iOS `fit` 的 CUPS Raster 补白居中 filter（300 dpi 基准）
+- `current/brlaser-center` — center-raster → rastertobrlaser 的 wrapper
 - `backup-2026-11-29/` — 修改前的备份：
   - `printers.conf`
   - `cupsd.conf`
   - `HL1208.ppd`（300 dpi）
   - `lpoptions-before.txt`
 - `AI-NOTES-HL1208.md` — 完整运行说明：修改记录、驱动说明、打印质量建议、备份/回滚步骤。
+- `docs/driver-repair-2026-11-28.md` — 驱动修复过程与踩坑记录（中文）
+- `docs/device-and-versions-2026-11-28.txt` — 当时的设备/CUPS 实测数据
 
 ## 修改内容
 
+- **2026-11-28**：尝试官方 Brother PCL 驱动（打印机亮红灯；HL-1208 只支持 PJL/HBP），之后改用 brlaser + 自定义 `center-raster` / `brlaser-center`，并用 `ReadyPaperSizes A4` 修复 iOS 只看到 Letter 的问题。详见 `docs/driver-repair-2026-11-28.md`。
 - **2026-11-29**：把队列默认分辨率从 **300 dpi 改成 600 dpi**：
   ```bash
   sudo lpadmin -p HL1208 -o Resolution=600dpi
@@ -59,6 +66,25 @@ sudo chmod 0600 /etc/cups/printers.conf
 sudo systemctl start cups
 ```
 
+### 从驱动定义完整重建（推荐）
+
+```bash
+sudo install -m 0644 current/brlaser.drv    /usr/share/cups/drv/brlaser.drv
+sudo install -m 0644 current/local.convs    /usr/share/cups/mime/local.convs
+sudo install -m 0755 current/center-raster  /usr/lib/cups/filter/center-raster
+sudo install -m 0755 current/brlaser-center /usr/lib/cups/filter/brlaser-center
+sudo cp current/cupsd.conf /etc/cups/cupsd.conf
+sudo lpadmin -p HL1208 -E \
+  -v "usb://Brother/HL-1208?serial=K6N580385" \
+  -m "drv:///brlaser.drv/br1200.ppd" \
+  -o printer-is-shared=true \
+  -o Resolution=600dpi \
+  -D "WiFi-Printer"
+sudo systemctl restart cups avahi-daemon
+```
+
+PPD 由 `current/brlaser.drv` 现场生成；重建时不要把旧 PPD 直接覆盖回去。
+
 ## 验证
 
 ```bash
@@ -72,7 +98,7 @@ sudo grep -E 'Job [0-9]+|HWResolution|Sent' /var/log/cups/error_log | tail -20
 ## 注意事项
 
 - 打印机只有 **1 MB** 内存。复杂 PDF 可能超过限制；注意看 `Sent N bytes`，必要时简化内容或回退到 300 dpi。
-- Brother 官方 Linux 驱动（LPR/CUPSwrapper 3.0.1-1，2016 年，i386）**没有安装**；brlaser 已支持 600 dpi。
+- Brother 官方 Linux 驱动（LPR/CUPSwrapper 3.0.1-1，2016 年，i386）**没有用于生产队列**。2026-11-28 排查时安装的 i386 包可能仍在系统里，但它们走 PCL；HL-1208 只支持 PJL/HBP，会亮红灯拒收。不要把队列指向官方 PPD。
 - `cupsd.conf` 使用了 `WebInterface Yes`、`ServerAlias *`，并且 `/` 是 `Allow all`；管理路径需要 `@SYSTEM` 认证。请把 CUPS 限制在局域网/防火墙内，**不要**把 631 端口暴露到公网。
 - `printers.conf` 和 `lpoptions-before.txt` 里包含打印机序列号；如果仓库以后转为公开，请先脱敏。
 - 仓库中不包含任何密码或私钥。
@@ -83,3 +109,4 @@ sudo grep -E 'Job [0-9]+|HWResolution|Sent' /var/log/cups/error_log | tail -20
 - 打印时选择 A4、100%，关闭页眉页脚。
 - 打印前确认 `/etc/cups/ppd/HL1208.ppd` 的默认分辨率；队列默认值会影响所有打印任务。
 - 图片较多的 PDF 在这台 1 MB 打印机上，300 dpi 可能更稳定。
+- 手机照片 / iPhone 截屏：建议 **300 dpi**；`center-raster` 按 300 dpi（2362 px / 296 bytes-per-line）写死。600 dpi 下它会“够宽就透传”，窄图可能不再补白居中。

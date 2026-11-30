@@ -1,0 +1,5 @@
+# 本机覆盖：HL-1208 的 brlaser 只吃 CUPS Raster（3SaR），
+# 而 pdftoraster 会吐 PWG Raster（brlaser 报 Bogus raster data）。
+# 把 gstoraster 的 cost 压到 50，确保 CUPS 优先选它。
+application/vnd.cups-pdf	application/vnd.cups-raster	50	gstoraster
+application/pdf		application/vnd.cups-raster	50	gstoraster

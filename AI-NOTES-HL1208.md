@@ -55,11 +55,12 @@ sudo grep -i DefaultResolution /etc/cups/ppd/HL1208.ppd
 
 回滚方式：把 PPD 覆盖回 `/etc/cups/ppd/HL1208.ppd`，再 `sudo systemctl restart cups`；或者直接用上面的 `lpadmin -o Resolution=300dpi`。
 
-## 5. 官方驱动（未安装）
+## 5. 官方驱动（已装但不要用于生产队列）
 
-- Brother 官方 Linux 驱动：LPR **3.0.1-1** + CUPSwrapper **3.0.1-1**（2016-02-05，**i386 32 位**）；Driver Install Tool 2.2.6-1（2026-10-22）。
-- 服务器是 amd64；装官方驱动要 `dpkg --add-architecture i386` + 32 位运行库，旧驱动在 Debian 13 / CUPS 2.4.10 上有风险。
-- 当前 brlaser 已支持 600dpi；**不要为了 600dpi 换官方驱动**。如确需换：先备份，建测试队列验证，再切换。
+- 2026-11-28 排查时安装了 Brother 官方 Linux 驱动：LPR **3.0.1-1** + CUPSwrapper **3.0.1-1**（2016-02-05，**i386 32 位**）。截至 2026-11-30，`dpkg -l` 仍显示 `hl1208lpr:i386` / `hl1208cupswrapper:i386` 已安装，但**生产队列 `HL1208` 没有使用它们**。
+- 官方驱动走 **PCL**（`@PJL ... &l4096a` 等），HL-1208 的 DeviceID 是 `CMD:PJL,HBP`，**不支持 PCL**；实测打印红灯/拒收。改 300dpi、`PAGEPROTECT`、`&l512a` 都无效。
+- 生产队列只用 brlaser 的 `drv:///brlaser.drv/br1200.ppd`；**不要把队列指向官方 PPD**。
+- 官方 `.deb` 在 2026-11-28 备份的 `hsbackup/brother/debs/` 里，仅供研究；本仓库不收录厂商二进制。
 - 官方页面：
   - 规格：<https://support.brother.com/g/b/spec.aspx?c=cn&lang=zh&prod=hl1208_cn>
   - Linux deb 驱动：<https://support.brother.com/g/b/downloadlist.aspx?c=cn&lang=zh&prod=hl1208_cn&os=128&flang=English>
